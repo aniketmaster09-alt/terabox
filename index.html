@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        >
+        <link rel="shortcut icon" href="./favicon.ico" type="image/x-icon">
+        <link rel="stylesheet" href="./style.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.8.0/video-js.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+        <title>TeraBox Pro Downloader - Fast & Secure</title>
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-N7D33DPJ8Q"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+
+          gtag('config', 'G-N7D33DPJ8Q');
+        </script>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>🚀 TeraBox Pro Downloader</h1>
+                <p class="subtitle">Fast & Secure File Access</p>
+            </div>
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="input-url">📎 TeraBox URL:</label>
+                    <input type="text" id="input-url" placeholder="Paste your TeraBox link here...">
+                </div>
+                <div class="form-group">
+                    <label for="input-password">🔐 Password (Optional):</label>
+                    <input type="password" id="input-password" placeholder="Enter password if required">
+                </div>
+                <div class="button-group">
+                    <button id="get-link-button">🔍 Generate Links</button>
+                    <button id="clear-button" type="button">🗑️ Clear</button>
+                </div>
+            </div>
+            <div class="output" style="display: none;">
+                <div class="output-header">
+                    <h3>📁 Files Found</h3>
+                    <div class="stats">
+                        <span id="file-count">0 files</span>
+                        <span id="total-size">0 MB</span>
+                    </div>
+                </div>
+                <div class="tree-view"></div>
+            </div>
+            <div id="video-container" style="display: none; margin-top: 20px;">
+                <button id="close-video" style="float: right; margin-bottom: 10px;">×</button>
+                <div id="video-player"></div>
+            </div>
+        </div>
+
+        <script
+            src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"
+            integrity="sha512-fD9DI5bZwQxOi7MhYWnnNPlvXdp/2Pj3XSTRrFs5FQa4mizyGLnJcN6tuvUS6LbmgN1ut+XGSABKvjN0H6Aoow=="
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"
+        ></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.8.0/video.min.js"></script>
+        <script src="./script.js"></script>
+        <script>
+            function generateRandomDomain() {
+                const words = ['alpha', 'beta', 'gamma', 'delta', 'omega', 'sigma', 'theta', 'lambda', 'phoenix', 'nexus', 'vertex', 'matrix', 'cyber', 'quantum', 'stellar', 'cosmic', 'digital', 'neural', 'fusion', 'prism'];
+                const randomWord = words[Math.floor(Math.random() * words.length)];
+                const randomNum = Math.floor(Math.random() * 9999);
+                return `https://${randomWord}${randomNum}.com`;
+            }
+            
+            function fetchDownload({ shareid, uk, sign, timestamp, fs_id }) {
+                return fetch("https://aniket07.pythonanywhere.com/proxy?url=https://terabox.hnn.workers.dev/api/get-download", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Origin": generateRandomDomain(),
+                        "Referer": generateRandomDomain()
+                    },
+                    body: JSON.stringify({ shareid, uk, sign, timestamp, fs_id }),
+                }).then(async function (res) {
+                    return await res.json()
+                })
+            }
+            
+            function fetchDownloadP({ shareid, uk, sign, timestamp, fs_id }) {
+                return fetch("https://aniket07.pythonanywhere.com/proxy?url=https://terabox.hnn.workers.dev/api/get-downloadp", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Origin": generateRandomDomain(),
+                        "Referer": generateRandomDomain()
+                    },
+                    body: JSON.stringify({ shareid, uk, sign, timestamp, fs_id }),
+                }).then(async (res) => await res.json())
+            }
+
+            function fetchInfo(shortUrl, pwd = ''){
+                return fetch(`https://aniket07.pythonanywhere.com/proxy?url=https://terabox.hnn.workers.dev/api/get-info-new?shorturl=${shortUrl}&pwd=${pwd}`, {
+                    headers: {
+                        "Origin": generateRandomDomain(),
+                        "Referer": generateRandomDomain()
+                    }
+                }).then(async function (res) {
+                        const body = await res.json()
+
+                        if (!body.ok) return alert(body.message)
+
+                        // handle Info
+                        function recursiveList(list) {
+                            return list.map((item) => ({
+                                isDir: item.is_dir != 0,
+                                name: item.filename,
+                                category: item.is_dir != 0 || parseInt(item.category),
+                                size: item.is_dir != 0 || formatStorageSize(parseInt(item.size)),
+                                children:
+                                    item.children && item.children.length > 0
+                                        ? recursiveList(item.children)
+                                        : undefined,
+                                downloadAction:
+                                    item.is_dir != 0 ||
+                                    async function () {
+                                        const res = await fetchDownload({
+                                            shareid: body.shareid,
+                                            uk: body.uk,
+                                            sign: body.sign,
+                                            timestamp: body.timestamp,
+                                            fs_id: item.fs_id,
+                                        })
+
+                                        if (!res.ok) return alert(res.message)
+
+                                        return res.downloadLink
+                                    },
+                                downloadActionP:
+                                    item.is_dir != 0 ||
+                                    async function() {
+                                        const res = await fetchDownloadP({
+                                        shareid: body.shareid,
+                                        uk: body.uk,
+                                        sign: body.sign,
+                                        timestamp: body.timestamp,
+                                        fs_id: item.fs_id,
+                                    });
+                                    if (!res.ok) return alert(res.message)
+                                    return res.downloadLink
+                                },
+                            }))
+                        }
+
+                        const fileList = recursiveList(body.list)
+                        
+                        // Update statistics
+                        const fileCount = body.list.length
+                        const totalSize = body.list.reduce((sum, item) => sum + parseInt(item.size), 0)
+                        document.getElementById('file-count').textContent = `${fileCount} files`
+                        document.getElementById('total-size').textContent = formatStorageSize(totalSize)
+                        
+                        return fileList
+                    })
+
+            }
+
+            const getLinkButton = document.getElementById("get-link-button")
+            const inputUrl = document.getElementById("input-url")
+            const inputPassword = document.getElementById("input-password")
+            const outputElement = document.querySelector(".output")
+            const treeViewElement = document.querySelector(".tree-view")
+            const placeholders = ['https://terabox.com/s/117NfiRSK_e4ImEEDqQGh_g', 'https://www.terabox.com/sharing/link?surl=17NfiRSK_e4ImEEDqQGh_g', 'Enter your TeraBox URL Here'];
+            let ips = 0;
+            setInterval(() => {
+                inputUrl.setAttribute('placeholder', placeholders[ips]);
+                ips = (ips + 1) % placeholders.length;
+            }, 2000);
+
+            // Clear button functionality
+            document.getElementById('clear-button').addEventListener('click', function() {
+                document.getElementById('input-url').value = '';
+                document.getElementById('input-password').value = '';
+                document.querySelector('.output').style.display = 'none';
+                document.getElementById('video-container').style.display = 'none';
+            });
+
+            getLinkButton.addEventListener("click", async function () {
+                const url = inputUrl.value
+                const pwd = inputPassword.value
+
+                if(!url) return alert('URL must not be empty!')
+
+                const regex = /(?:surl=|\/)([a-zA-Z0-9-_]+)$/
+                const match = url.match(regex)
+                if (match) {
+                    const shortUrl = match[1]
+
+                    treeViewElement.innerHTML = '<p style="text-align:center;"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</p>'
+                    getLinkButton.disabled = true
+                    outputElement.style.display = 'block'
+                    
+                    const d = await fetchInfo(shortUrl, pwd)
+                    
+                    getLinkButton.disabled = false
+                    treeViewElement.innerHTML = ''
+                    
+                    TreeView(d, treeViewElement)
+                } else {
+                    alert("Unsupported URL")
+                    getLinkButton.disabled = false
+                }
+            })
+        </script>
+    </body>
+</html>
